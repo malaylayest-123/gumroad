@@ -34,6 +34,19 @@ describe "User profile settings page", type: :system, js: true do
         expect(page).to have_text @user.bio
       end
     end
+
+    it "does not overflow the sidebar container" do
+      visit settings_profile_path
+
+      preview_container = find("[role='document']")
+      sidebar = find("aside", text: "Preview")
+
+      sidebar_rect = sidebar.evaluate_script("this.getBoundingClientRect().toJSON()")
+      preview_rect = preview_container.evaluate_script("this.getBoundingClientRect().toJSON()")
+
+      expect(preview_rect["height"]).to be > 0
+      expect(preview_rect["bottom"]).to be <= sidebar_rect["bottom"]
+    end
   end
 
   describe "saving profile updates" do
